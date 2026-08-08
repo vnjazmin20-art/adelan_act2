@@ -1,20 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Simple JavaScript CRUD</title>
+    <title>Student CRUD System</title>
 </head>
 <body>
     <h1>Student CRUD System</h1>
     <input type="hidden" id="editIndex" value="-1">
+
     <label>Student ID:</label>
-    <input type="text" id="studentId">
-    <br><br>
+    <input type="text" id="studentId"><br><br>
+
     <label>Student Name:</label>
-    <input type="text" id="studentName">
-    <br><br>
+    <input type="text" id="studentName"><br><br>
+
     <label>Course:</label>
-    <input type="text" id="studentCourse">
-    <br><br>
+    <input type="text" id="studentCourse"><br><br>
+
     <input type="button" onclick="saveStudent()" value="Save Student">
     <button onclick="clearForm()">Cancel</button>
     <hr>
@@ -49,10 +50,8 @@
 
         function isDuplicateName(name, ignoreIndex) {
             for (let i = 0; i < students.length; i++) {
-                if (i == ignoreIndex) {
-                    continue;
-                }
-                if (students[i].name.toLowerCase() == name.toLowerCase()) {
+                if (i === ignoreIndex) continue;
+                if (students[i].name.toLowerCase() === name.toLowerCase()) {
                     return true;
                 }
             }
@@ -61,10 +60,8 @@
 
         function isDuplicateId(id, ignoreIndex) {
             for (let i = 0; i < students.length; i++) {
-                if (i == ignoreIndex) {
-                    continue;
-                }
-                if (students[i].id == id) {
+                if (i === ignoreIndex) continue;
+                if (students[i].id === id) {
                     return true;
                 }
             }
@@ -72,12 +69,12 @@
         }
 
         function saveStudent() {
-            let id = document.getElementById("studentId").value;
-            let name = document.getElementById("studentName").value;
-            let course = document.getElementById("studentCourse").value;
+            let id = document.getElementById("studentId").value.trim();
+            let name = document.getElementById("studentName").value.trim();
+            let course = document.getElementById("studentCourse").value.trim();
             let editIndex = parseInt(document.getElementById("editIndex").value);
 
-            if (id == "" || name == "" || course == "") {
+            if (id === "" || name === "" || course === "") {
                 alert("Please complete all fields.");
                 return;
             }
@@ -92,23 +89,14 @@
                 return;
             }
 
-            if (editIndex == -1) {
-                
-                let newStudent = {
-                    id: id,
-                    name: name,
-                    course: course
-                };
-                
-                students[students.length] = newStudent;
+            if (editIndex === -1) {
+                students[students.length] = { id, name, course };
                 alert("Student added successfully.");
             } else {
-                
-                students[editIndex].id = id;
-                students[editIndex].name = name;
-                students[editIndex].course = course;
+                students[editIndex] = { id, name, course };
                 alert("Student updated successfully.");
             }
+
             clearForm();
             displayStudents();
         }
@@ -120,12 +108,11 @@
         function renderTable(list) {
             let table = document.getElementById("studentTable");
             table.innerHTML = "";
-            if (list.length == 0) {
-                table.innerHTML = "<tr>"
-                    + "<td colspan='5'>No student records found.</td>" + "</tr>";
+
+            if (list.length === 0) {
+                table.innerHTML = "<tr><td colspan='5'>No student records found.</td></tr>";
             } else {
                 for (let index = 0; index < list.length; index++) {
-                   
                     let realIndex = findRealIndex(list[index].id);
                     table.innerHTML +=
                         "<tr>" +
@@ -133,9 +120,10 @@
                         "<td>" + list[index].id + "</td>" +
                         "<td>" + list[index].name + "</td>" +
                         "<td>" + list[index].course + "</td>" +
-                        "<td>" + "<button onclick='editStudent(" + realIndex + ")'>Edit</button>" +
-                        "<button onclick='deleteStudent(" + realIndex + ")'>Delete</button>"
-                        + "</td>" +
+                        "<td>" +
+                        "<button onclick='editStudent(" + realIndex + ")'>Edit</button>" +
+                        "<button onclick='deleteStudent(" + realIndex + ")'>Delete</button>" +
+                        "</td>" +
                         "</tr>";
                 }
             }
@@ -144,9 +132,7 @@
 
         function findRealIndex(id) {
             for (let i = 0; i < students.length; i++) {
-                if (students[i].id == id) {
-                    return i;
-                }
+                if (students[i].id === id) return i;
             }
             return -1;
         }
@@ -164,18 +150,10 @@
         }
 
         function deleteStudent(index) {
-            let answer = confirm("Are you sure you want to delete this student?");
-            if (answer == false) {
-                return;
+            if (!confirm("Are you sure you want to delete this student?")) return;
+            for (let pos = index; pos < students.length - 1; pos++) {
+                students[pos] = students[pos + 1];
             }
-            /*
-                Move every item after the selected index
-                one position to the left.
-            */
-            for (let position = index; position < students.length - 1; position++) {
-                students[position] = students[position + 1];
-            }
-            
             students.length = students.length - 1;
             clearForm();
             displayStudents();
@@ -190,8 +168,8 @@
         }
 
         function searchStudent() {
-            let keyword = document.getElementById("searchName").value.toLowerCase();
-            if (keyword == "") {
+            let keyword = document.getElementById("searchName").value.trim().toLowerCase();
+            if (keyword === "") {
                 alert("Please enter a name to search.");
                 return;
             }
@@ -201,7 +179,7 @@
                     results[results.length] = students[i];
                 }
             }
-            if (results.length == 0) {
+            if (results.length === 0) {
                 alert("No matching student found.");
             }
             renderTable(results);
@@ -211,7 +189,6 @@
             for (let i = 0; i < students.length - 1; i++) {
                 for (let j = 0; j < students.length - 1 - i; j++) {
                     if (students[j].name.toLowerCase() > students[j + 1].name.toLowerCase()) {
-                        // Swap the two records
                         let temp = students[j];
                         students[j] = students[j + 1];
                         students[j + 1] = temp;
@@ -225,3 +202,4 @@
     </script>
 </body>
 </html>
+
